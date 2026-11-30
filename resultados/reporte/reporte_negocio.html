@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Reporte ejecutivo de ventas</title>
+<style>
+@page { size: 13.333in 7.5in; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: "Open Sans", "DejaVu Sans", sans-serif; color: #14213d; background: #fff; }
+.slide { width: 13.333in; height: 7.5in; padding: 0.6in 0.9in 0.45in; page-break-after: always;
+          display: flex; flex-direction: column; }
+.slide:last-child { page-break-after: auto; }
+.kicker { font-size: 10pt; letter-spacing: .16em; text-transform: uppercase; color: #6b7280; font-weight: 600; }
+h1 { font-size: 24pt; font-weight: 700; line-height: 1.18; margin: .05in 0 .06in; letter-spacing: -.01em; }
+h1 span { color: #1b6ef3; }
+figure { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; }
+figure img { max-width: 100%; max-height: 4.5in; }
+.nota { font-size: 12.5pt; color: #2f3b52; border-left: 3px solid #1b6ef3; padding-left: .16in;
+         line-height: 1.45; }
+.pie { margin-top: auto; padding-top: .1in; display: flex; justify-content: space-between;
+        font-size: 8.5pt; color: #6b7280; }
+</style></head><body>
+
+<section class="slide">
+  <div class="kicker">1 · Surtido · ene–mar 2022</div>
+  <h1>Tres productos concentran <span>39% de las ventas</span></h1>
+  <figure><img src="figuras/concentracion_top3.png"></figure>
+  <p class="nota">Cada uno vende entre 1.2 y 1.4 veces el producto promedio:
+  son los que no pueden faltar en góndola ni en almacén.</p>
+  <div class="pie"><span>Unidades vendidas en 60 días · 10 productos del catálogo</span><span>1 / 3</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">2 · Comportamiento · enero 2022</div>
+  <h1>El fin de semana mueve <span>78% más</span> de venta</h1>
+  <figure><img src="figuras/tendencia_enero.png"></figure>
+  <p class="nota">Los tres suben en las mismas fechas —fines de semana y feriados—: es tráfico de la tienda,
+  no de un producto. Por eso el surtido se prepara antes del viernes.</p>
+  <div class="pie"><span>Venta de cada día de enero · 3 productos del catálogo</span><span>2 / 3</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">3 · Pronóstico · últimos 10 días</div>
+  <h1>El modelo reproduce el <span>ritmo semanal</span></h1>
+  <figure><img src="figuras/prediccion_vs_real.png"></figure>
+  <p class="nota">Error medio de 20 unidades por producto y día: sirve para planear inventario,
+  no para fijar metas. Los feriados del 28 de febrero y 1 de marzo quedan fuera de su alcance.</p>
+  <div class="pie"><span>SVR RBF, C=10 · split 80/20 · RMSE 26.9 · R² 0.76 · 10 días de prueba</span><span>3 / 3</span></div>
+</section>
+
+</body></html>

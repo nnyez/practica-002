@@ -6,7 +6,7 @@ ventas de la práctica 001, además de exponer una función de predicción para 
 nuevo y cerrar con conclusiones y referencias en APA 7.
 
 > **Estado:** completo. R1–R4 están aprobadas y promovidas en `src/svr_ventas.ipynb`
-> (portada y secciones 1–11). Las auditorías están en
+> (portada y secciones 1–12). Las auditorías están en
 > `src/jose/docs/auditoria_r2-v2.md`, `src/geovanni/docs/auditoria_r3-v1.md` y
 > `src/diana/docs/auditoria_r4-v2.md`. El avance de cada rol está en
 > [Estado por rol](#estado-por-rol).
@@ -18,9 +18,10 @@ nuevo y cerrar con conclusiones y referencias en APA 7.
 ## Objetivo
 
 Aplicar SVR al dataset de ventas retail, comparar distintos **kernels** y valores de
-**penalización `C`**, optimizar los hiperparámetros con `GridSearchCV`, registrar **cada
-entrenamiento como una versión** en el Model Registry de **MLflow** y entregar una función
-`predecir_venta()` probada con dos casos distintos.
+**penalización `C`**, optimizar los hiperparámetros con `GridSearchCV`, conservar los
+**17 experimentos** en MLflow y registrar **solo dos modelos finalistas** (`champion` y
+`challenger`) para elegir producción. Incluye una función `predecir_venta()` probada con dos
+casos distintos.
 
 ## Alcance
 
@@ -56,7 +57,8 @@ Se reutiliza el dataset de la práctica 001:
 | Split | Temporal 80/20 por fecha |
 | Métricas | RMSE (principal), MAE, R², MAPE (%) |
 | Tracking | MLflow local con SQLite (`mlflow.db`) y Model Registry |
-| Versiones | 16 del barrido + 1 del `GridSearchCV` por ejecución (v1–v17 con `mlflow.db` limpio), alias `champion` |
+| Experimentos | 17 runs por ejecución (16 del barrido + 1 de `GridSearchCV`) |
+| Modelos finales | 2 versiones por ejecución: `champion` y `challenger`; solo 2 `.joblib` |
 | Semilla | `random_state=42` |
 
 ## Resultados esperados
@@ -79,14 +81,15 @@ Valores medidos previamente sobre este dataset, útiles como referencia:
 
 | Modelo | RMSE | MAE | R² | MAPE (%) |
 |---|---:|---:|---:|---:|
-| `champion` v17 (`rbf`, C=10, `epsilon`=0.1, `gamma`=0.01) | 26.90 | 20.18 | 0.756 | 12.47 |
-| Mejor de test del barrido (`linear`, C=10) | 26.26 | 20.08 | 0.768 | 12.30 |
+| `champion` (`rbf`, C=10, `epsilon`=0.1, `gamma`=0.01) | 26.90 | 20.18 | 0.756 | 12.47 |
+| `challenger` (`linear`, C=1) | 26.27 | 20.12 | 0.768 | 12.30 |
 | Baseline ingenuo (`promedio_movil_7d`) | 41.72 | 31.42 | 0.414 | 18.39 |
 
-El `champion` se eligió por el menor RMSE de validación cruzada (19.04), no por test, así
-que no es el mejor de la tabla de test: elegir mirando test convertiría la evaluación en
-parte del entrenamiento. Sobre 100 filas y 10 días, el error típico queda en torno a 20
-unidades por producto y día, con 74 % de los residuos dentro de ±RMSE.
+El `champion` se eligió por el menor RMSE de validación cruzada (19.04), no por test. El
+`challenger` es el mejor lineal por CV (20.74) y obtiene un RMSE de test ligeramente menor
+(26.27); se conserva como alternativa simple y de otra familia. Sobre 100 filas y 10 días, el
+error típico queda en torno a 20 unidades por producto y día, con 74 % de los residuos dentro
+de ±RMSE.
 
 La conclusión es que un SVR simple alcanza un desempeño comparable al LSTM de la práctica
 anterior con mucha menor complejidad.
@@ -97,9 +100,12 @@ anterior con mucha menor complejidad.
 |---|---|
 | `src/svr_ventas.ipynb` | Notebook único con datos, modelo, MLflow, evaluación y predicción |
 | `src/svr_ventas.html` | Exportación del notebook para entrega |
-| `mlflow.db` + `mlartifacts/` | Registry (17 versiones por ejecución) y artefactos de los runs (locales, ignorados en Git) |
-| `resultados/modelos/` | Un `.joblib` por versión, para revisión sin MLflow |
-| `resultados/resultados_modelos.csv` | Tabla consolidada de todos los modelos |
+| `src/reporte_negocio.py` | Genera el reporte ejecutivo: 3 figuras y PDF de 3 diapositivas |
+| `resultados/reporte/` | Reporte ejecutivo en HTML y PDF |
+| `mlflow.db` + `mlartifacts/` | Tracking de 17 runs por ejecución y registry con 2 versiones finalistas (locales, ignorados en Git) |
+| `resultados/modelos/` | Los 2 `.joblib` finalistas, para usar sin MLflow |
+| `resultados/resultados_experimentos.csv` | Métricas de los 17 experimentos |
+| `resultados/resultados_modelos.csv` | Tabla de los 2 finalistas con alias y archivo |
 | `resultados/tabla_variables.csv` | Variables usadas y excluidas, con el motivo de cada exclusión |
 | `resultados/figuras/` | Figuras de EDA, comparación y evaluación |
 | `requirements.txt` | Dependencias del entorno con versiones fijas |
@@ -136,13 +142,16 @@ practica-002/
 │   ├── diana/
 │   │   ├── docs/                      # auditoría r4-v2
 │   │   └── practica-002-v2/           # entrega v2 de R4 (aprobada)
-│   ├── svr_ventas.ipynb               # integración final (portada y secciones 1–11; R1–R4)
-│   └── svr_ventas.html                # exportación del notebook
+│   ├── svr_ventas.ipynb               # integración final (portada y secciones 1–12; R1–R4)
+│   ├── svr_ventas.html                # exportación del notebook
+│   └── reporte_negocio.py             # reporte ejecutivo (figuras + PDF)
 ├── resultados/
-│   ├── resultados_modelos.csv         # una fila por versión, ordenada por RMSE (R3)
+│   ├── resultados_experimentos.csv    # 17 experimentos con métricas y run id
+│   ├── resultados_modelos.csv         # 2 finalistas: champion y challenger
 │   ├── tabla_variables.csv            # variables usadas y excluidas (R1)
-│   ├── modelos/                       # 17 .joblib (16 del barrido + champion)
-│   └── figuras/                       # 4 del EDA (R1) y 3 de evaluación (R3)
+│   ├── modelos/                       # 2 .joblib (champion y challenger)
+│   ├── reporte/                       # reporte ejecutivo en HTML y PDF
+│   └── figuras/                       # 4 del EDA (R1) y 7 de evaluación y barrido (R3)
 ├── mlflow.db                          # registry SQLite (ignorado en Git)
 ├── mlartifacts/                       # artefactos de los runs (ignorado en Git)
 ├── .python-version                    # 3.12.7
@@ -158,7 +167,7 @@ practica-002/
 | Rol | Responsabilidad | Carga |
 |---|---|---:|
 | R1 — Datos y EDA | Dataset, features, split y control de fuga | 8 h |
-| R2 — Modelado y MLflow | Pipeline SVR, barrido, GridSearch y tracking | 10 h |
+| R2 — Modelado y MLflow | Pipeline SVR, barrido, GridSearch, tracking y dashboard | 12 h |
 | R3 — Evaluación y predicción | Métricas, figuras, `predecir_venta()` y HTML | 9 h |
 | R4 — Conclusiones y documentación | Conclusiones, APA y revisión final | 6 h |
 
@@ -171,27 +180,45 @@ El detalle de tareas, entregables y criterios de aceptación está en la secció
 | R1 — Datos y EDA | 1 Configuración, 2 Datos y EDA, 3 Features y split | Listo (v4 aprobada y promovida) |
 | R2 — Modelado y MLflow | 4 Pipeline SVR, 5 Barrido kernels × C, 6 Optimización | Listo (v2 aprobada y promovida) |
 | R3 — Evaluación y predicción | 7 Evaluación, 8 Resultados consolidados, 9 Función de predicción | Listo (v1 aprobada y promovida) |
-| R4 — Conclusiones y documentación | 0 Portada, 10 Conclusiones, 11 Referencias | Listo (v2 aprobada con cambios y promovida) |
+| R2 — Dashboard MLflow | 10 GenAI: trazas, dataset de evaluación y scorers | Listo (nuevo requerimiento) |
+| R4 — Conclusiones y documentación | 0 Portada, 11 Conclusiones, 12 Referencias | Listo (v2 aprobada con cambios y promovida) |
 
 R1 entrega, para que nadie los modifique: `X_train`, `X_test`, `y_train`, `y_test`,
 `COLUMNAS` (25 columnas), `df` (limpio, 530 filas), `SEED` y `guardar()`. La revisión de
 fuga y los hallazgos para el equipo están en las secciones 3.5 y 3.6 del notebook.
 
-R2 entrega `construir_svr()`, `mejor_modelo` y el modelo registrado `svr_ventas`: 17 runs y 17
-versiones por ejecución (con un `mlflow.db` limpio, v1–v16 del barrido y v17 de `GridSearchCV`
-con alias `champion`: `rbf`, C=10, `epsilon`=0.1, `gamma`=0.01), un `.joblib` por versión en
-`resultados/modelos/` y la tabla consolidada `resultados/resultados_modelos.csv` para la
-sección 8. El registry es el histórico y no se limpia: cada nueva ejecución agrega 17 versiones
-y mueve `champion` a la nueva versión del `GridSearchCV`. La selección por CV frente a test
-está en la sección 6.3, y la aprobación del control de fuga de R1 en la sección 4.1.
+R2 entrega `construir_svr()`, `mejor_modelo` y el modelo registrado `svr_ventas`: 17 runs
+experimentales por ejecución (16 del barrido + 1 de `GridSearchCV`), más 1 evaluation run de
+GenAI, pero solo **dos versiones finalistas**:
+`champion` (`rbf`, C=10, `epsilon`=0.1, `gamma`=0.01) y `challenger` (`linear`, C=1). Los
+otros 15 runs se conservan como experimentos en MLflow, sin modelo registrado ni `.joblib`.
+`resultados/modelos/` contiene exactamente `svr_mejor.joblib` y `svr_lineal.joblib`; las
+métricas quedan separadas en `resultados_experimentos.csv` (17 filas) y
+`resultados_modelos.csv` (2 finalistas). La selección por CV frente a test está en la sección
+6.3, la justificación de los finalistas en 8.4 y la aprobación del control de fuga de R1 en
+la sección 4.1.
 
-R3 entrega la evaluación del `champion` cargado del registry, la tabla consolidada
-reconstruida desde `search_model_versions`, las tres figuras de evaluación y
-`predecir_venta(nuevo_sample)`. La función alinea las columnas con `COLUMNAS`, deriva
+R3 entrega la evaluación de ambos finalistas cargados del registry, las tablas consolidadas,
+las tres figuras de evaluación y `predecir_venta(nuevo_sample, version="champion")`. La opción
+`version` acepta `champion`, `challenger` o una versión numérica del registry; por defecto usa
+el alias `champion`. La función alinea las
+columnas con `COLUMNAS`, deriva
 `categoria` desde `product_id` con el catálogo, rechaza combinaciones inconsistentes, rellena
 las categóricas ausentes con 0 y devuelve la predicción redondeada. Los dos casos
 demostrativos (demanda alta y baja) y las pruebas límite están en la sección 9; el contrato
-completo se documenta en 9.1.
+completo se documenta en 9.1. La sección 8.4 compara y justifica los dos finalistas de
+producción: `rbf`, C=10 (champion por CV) y `linear`, C=1 (alternativa simple de otra familia).
+
+La sección 10 usa la parte **GenAI de MLflow**: cada predicción de `predecir_venta()` se
+instrumenta con `@mlflow.trace`, 30 predicciones de test forman un dataset de evaluación con
+la venta real, y `mlflow.genai.evaluate` corre scorers deterministas —error relativo y
+plausibilidad al 25 %— con su evaluation run en MLflow. Si hay un motor LLM configurado en
+`MLFLOW_GENAI_JUDGE_MODEL`, se añade un juez LLM (`make_judge`) que valora de 1 a 5 la
+plausibilidad de cada predicción. Con esto la interfaz de GenAI muestra las trazas en la
+pestaña **Traces**, el evaluation run en **Evaluation runs** y los datos de uso y calidad en
+**Dashboard**. Además, el experimento `svr_ventas_gridsearch` conserva 72 runs planos (más 1 de resumen), y el
+run del champion incluye once figuras, cinco tablas, el dataset vinculado y la guía
+`documentacion/uso_modelo.md`.
 
 ## Reproducción
 

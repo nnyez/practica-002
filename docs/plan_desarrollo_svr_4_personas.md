@@ -26,12 +26,20 @@ El equipo construirá un único notebook reproducible que:
 1. Carga y prepara el dataset de la práctica 001.
 2. Entrena SVR con distintos **kernels** (`linear`, `rbf`, `poly`, `sigmoid`) y distintos
    valores de **penalización** `C`.
-3. Registra **cada entrenamiento** como una **versión** en el Model Registry de MLflow y
-   consolida todas las versiones en una lista/tabla comparativa.
+3. Registra **cada entrenamiento como un run** en MLflow para conservar los 17
+   experimentos y sus métricas; en el Model Registry deja **solo dos versiones
+   finalistas** (`champion` y `challenger`) para escoger producción.
 4. Optimiza el modelo con `GridSearchCV` (C, epsilon, gamma, degree).
 5. Define una función `predecir_venta()` para un sample nuevo, probada con **dos casos**
    reales del dataset (demanda alta y demanda baja).
 6. Cierra con conclusiones basadas en métricas y referencias en **APA 7**.
+
+> **Actualización de alcance (16 de noviembre de 2026).** El requerimiento final del
+> profesor reduce el Model Registry a **dos modelos**: `champion` (mejor RBF por CV) y
+> `challenger` (mejor lineal por CV). Los 17 entrenamientos se conservan como runs y en
+> `resultados_experimentos.csv`; solo hay dos `.joblib` y dos versiones registradas. Las
+> referencias posteriores del plan a “17 versiones” describen el alcance original y quedan
+> sustituidas por esta actualización.
 
 **Resultado esperado (medido previamente sobre este dataset):**
 

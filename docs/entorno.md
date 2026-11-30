@@ -27,6 +27,7 @@ antes de escribir código.
 | matplotlib   | 3.11.2           | Figuras                              |
 | seaborn      | 0.13.2           | Figuras                              |
 | mlflow       | 3.18.0           | Registro de experimentos y versiones |
+| uvicorn      | 0.54.0           | Serving REST de `mlflow models serve` |
 | jupyterlab   | 4.6.6            | Notebook                             |
 | nbconvert    | 7.17.2           | Exportación HTML                    |
 | ipykernel    | 7.4.0            | Kernel                               |
@@ -236,15 +237,33 @@ mlflow ui --backend-store-uri sqlite:///mlflow.db
 - Experimento: `svr_ventas`.
 - Tracking URI: `sqlite:///mlflow.db`. **No** `file:./mlruns`: el Model Registry exige un
   backend SQL y con `file:` falla.
-- Un *run* por combinación de kernel y `C`, y **una versión** del modelo registrado
-  `svr_ventas` por run. La versión 17 (primera ejecución) es la del `GridSearchCV` y
-  lleva el alias `champion`.
-- El registry **no se limpia** al re-ejecutar el notebook: cada ejecución agrega 17
-  versiones nuevas y el alias `champion` pasa a la nueva versión del `GridSearchCV`; el
-  histórico queda visible en `mlflow ui`.
+- Un *run* por combinación de kernel y `C`: 16 del barrido y 1 del `GridSearchCV` por
+  ejecución, más 1 *evaluation run* de GenAI. Todos quedan como evidencia experimental.
+- Solo se registran **dos versiones** por ejecución: `champion` (mejor RBF del
+  `GridSearchCV`) y `challenger` (mejor modelo lineal por validación cruzada). Los demás
+  runs no crean versión ni `.joblib`.
+- El notebook no limpia el registry: una re-ejecución agrega dos versiones nuevas y mueve
+  ambos alias a la tanda actual. Para la entrega final se dejó un registry limpio con
+  exactamente dos versiones.
+- El experimento `svr_ventas_gridsearch` conserva un run resumen y **72 runs planos**, uno
+  por combinación del `GridSearchCV`, todos visibles sin expandir runs hijos y sin registrar
+  72 modelos.
+- La sección 10 del notebook usa la parte **GenAI de MLflow**: `@mlflow.trace` sobre
+  `predecir_venta()`, un dataset de evaluación con `inputs`/`outputs`/`expectations` y
+  `mlflow.genai.evaluate` con scorers deterministas. Cada ejecución deja 30 trazas, un
+  evaluation run y sus assessments, visibles en **Traces**, **Evaluation runs** y
+  **Dashboard**.
+- El juez LLM es opcional y se activa con `MLFLOW_GENAI_JUDGE_MODEL`
+  (por ejemplo `ollama:/qwen2.5` con `MLFLOW_GENAI_JUDGE_BASE_URL`, u
+  `openai:/gpt-4o-mini` con `OPENAI_API_KEY`).
+- El run del `champion` incluye once figuras, cinco tablas, el dataset vinculado, un
+  manifiesto JSON y la guía `documentacion/uso_modelo.md`.
 - Artefactos en `mlartifacts/` (por defecto con backend SQL).
 - `mlflow.db` y `mlartifacts/` no se commitean: se regeneran ejecutando el notebook. Los
-  modelos para revisión se guardan como `.joblib` en `resultados/modelos/`.
+  dos modelos de producción se guardan en `resultados/modelos/svr_mejor.joblib` y
+  `resultados/modelos/svr_lineal.joblib`.
+- El modelo puede servirse localmente:
+  `mlflow models serve -m "models:/svr_ventas@champion" --env-manager local --port 5002`.
 
 Cargar una versión:
 
